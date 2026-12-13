@@ -37,13 +37,13 @@ Wersja testowa od Fundacji Neotopia.
 
 ```sh
 # macOS i Linux
-curl -LO https://github.com/neotopia-foundation/offline/releases/download/v0.1.1/neotopia-offline.md
+curl -LO https://github.com/neotopia-foundation/offline/releases/download/v0.2.0/neotopia-offline.md
 shasum -a 256 neotopia-offline.md
 ```
 
 ```powershell
 # Windows PowerShell
-curl.exe -LO https://github.com/neotopia-foundation/offline/releases/download/v0.1.1/neotopia-offline.md
+curl.exe -LO https://github.com/neotopia-foundation/offline/releases/download/v0.2.0/neotopia-offline.md
 Get-FileHash neotopia-offline.md
 ```
 
@@ -53,16 +53,25 @@ Get-FileHash neotopia-offline.md
 
 ```text
 Przeczytaj mój lokalny plik neotopia-offline.md.
-Zadaj mi pytania o konfigurację.
+Zadaj mi pytania o konfigurację. Zapytaj, czy chcę instrukcję tworzenia kopii danych z chmury. Nie otwieraj moich kont ani prywatnych plików.
 Pokaż folder docelowy, listę plików i szacowany rozmiar.
 Wypisz programy, które musisz zainstalować.
 Zaczekaj na moją zgodę, zanim zainstalujesz programy albo pobierzesz bibliotekę.
 Potem zbuduj dysk i pomóż mi sprawdzić go bez internetu.
 ```
 
-Agent zapyta o kraj, języki, urządzenia, wolne miejsce i limit danych. Agent w chmurze przesyła Twoje odpowiedzi do swojego dostawcy. Nie podawaj w tej rozmowie prywatnych danych medycznych.
+Agent zapyta o kraj, języki, urządzenia, wolne miejsce i limit danych. Agent w chmurze przesyła Twoje odpowiedzi do swojego dostawcy. Nie podawaj haseł, danych medycznych ani linków do własnych plików.
 
 **Bez agenta?** Dla Polski jest gotowa lista plików i skrypt pobierania w [no-agent/](no-agent/README.pl.md). Dostajesz pliki, ale bez stron startowych i skryptów, które pisze agent.
+
+## Prywatna kopia danych z chmury
+
+Przy budowie lub aktualizacji dysku możesz poprosić o [instrukcję dla swojej usługi](neotopia-offline.md#96-personal-documents-and-cloud-backups). Wybierz zdjęcia, dokumenty, kontakty, pocztę lub kalendarz. Przewodnik obejmuje Google, iCloud, Microsoft i Dropbox. Możesz pominąć to pytanie.
+
+1. Jeśli używasz tego samego dysku, podaj, ile dodatkowego miejsca zostawić na kopię. Agent uwzględni je w planie biblioteki.
+2. Zakończ sesję agenta. Zaloguj się samodzielnie. Pobierz wybrane dane do zaszyfrowanego kontenera poza folderem biblioteki.
+3. Zamknij kontener i odłącz internet. Otwórz go ponownie. Sprawdź każdy wybrany rodzaj danych. Spróbuj np. otworzyć wiadomość z załącznikiem i odczytać godzinę spotkania.
+4. Zachowaj poprzednią kopię. Zamknij kontener przed kolejną sesją agenta lub udostępnieniem biblioteki przez Wi-Fi.
 
 ## Jak to działa
 
@@ -127,7 +136,7 @@ Zostaw 10% dysku wolnego. Agent dobiera model AI do pamięci Twojego komputera. 
 - **Bez konta i telemetrii.** Nie potrzebujesz konta w Neotopii. Przewodnik nic nie wysyła do fundacji.
 - **Źródła.** Manifest wymienia każde źródło. Większość plików pochodzi od wydawców. Część pochodzi z serwerów lustrzanych, a duże archiwa Kiwix także od innych użytkowników przez BitTorrent.
 - **BitTorrent.** Gdy masz `aria2c`, archiwa Kiwix od 1 GB idą przez BitTorrent. To odciąża darmowe serwery Kiwix. Podczas pobierania Twój komputer wysyła fragmenty plików innym. Bez `aria2c` wszystko idzie przez HTTP.
-- **Sumy kontrolne.** Skrypt pobierający sprawdza sumy wydawcy dla archiwów Kiwix. Agent sprawdza inne pliki tam, gdzie wydawca publikuje sumy. Na koniec zapisuje `SHA256SUMS.txt` dla całego dysku.
+- **Sumy kontrolne.** Skrypt pobierający sprawdza sumy wydawcy dla archiwów Kiwix. Agent sprawdza inne pliki tam, gdzie wydawca publikuje sumy. Na koniec zapisuje `SHA256SUMS.txt` tylko dla folderu biblioteki.
 - **Błędy.** Zakończone pobieranie może mieć nieudane pozycje. Przeczytaj `_log/failed.tsv`. Porównaj dysk z `MANIFEST.tsv`. [Szczegóły pobierania](neotopia-offline.md#121-fetchsh-resumable-downloader)
 
 <details>
@@ -142,7 +151,7 @@ Skrypt startowy czatu na Macu zdejmuje z pobranego programu AI blokadę kwaranta
 1. Wyłącz Wi-Fi, dane komórkowe i Bluetooth. Otwórz mapę, artykuł w Wikipedii i krajowy poradnik na najsłabszym urządzeniu w domu.
 2. Odłącz kabel internetu od routera, a lokalne Wi-Fi zostaw włączone. Otwórz artykuł z Kiwix na drugim urządzeniu.
 
-Agent zapisze wyniki w `_log/drill.txt`. Każde zadanie, które wybierzesz, musi przejść. [Pełny test offline](neotopia-offline.md#274-offline-drill)
+Agent zapisze w `_log/drill.txt` tylko wyniki testu biblioteki. Wszystkie wybrane funkcje biblioteki muszą działać. Prywatną kopię sprawdzasz osobno. [Pełny test offline](neotopia-offline.md#274-offline-drill)
 
 ## Dysk referencyjny
 
@@ -157,11 +166,11 @@ Na Macu z procesorem Apple i 16 GB pamięci mały model AI uruchomił się z pen
 
 ## Udostępnianie
 
-Pobrane materiały zachowują własne licencje. Zanim skopiujesz dysk dla innych, sprawdź każdą pozycję i usuń pliki osobiste. Jeśli warunki są niejasne, udostępnij link albo zapytaj wydawcę. [Zasady udostępniania](neotopia-offline.md#13-licences-and-law)
+Pobrane materiały zachowują własne licencje. Do nowego folderu skopiuj tylko materiały, które wolno udostępnić. Pomiń prywatną kopię, nawet zaszyfrowaną. Jeśli warunki są niejasne, udostępnij link albo zapytaj wydawcę. [Zasady udostępniania](neotopia-offline.md#13-licences-and-law)
 
 ## Jak pomóc
 
-Najbardziej pomagają raporty z budowy dysku: rzeczywisty rozmiar i wyniki testu offline. Potem nowe poradniki krajowe i zgłoszenia martwych linków. [CONTRIBUTING.md](CONTRIBUTING.md)
+W raporcie podaj rozmiar biblioteki i wynik jej testu bez sieci. Pomiń prywatne dane i informacje o kopii z chmury. Potem nowe poradniki krajowe i zgłoszenia martwych linków. [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Projekty pokrewne
 
