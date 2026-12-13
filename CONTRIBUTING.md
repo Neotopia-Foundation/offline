@@ -16,6 +16,8 @@ The guide is useful only while its links and facts are correct. Your help keeps 
 6. Run the check before you open a pull request:
    `python3 tools/check_composer.py neotopia-offline.md`
 
+For changes to the downloader or drive layout, run `python3 tools/check_backup_isolation.py` on macOS or Linux. It uses only dummy files and an empty manifest.
+
 ## Conduct
 Read the [code of conduct](CODE_OF_CONDUCT.md). It applies in all project spaces.
 

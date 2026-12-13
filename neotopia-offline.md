@@ -4,7 +4,7 @@
 
 - Publisher: Neotopia Foundation (Fundacja Neotopia). Repository: https://github.com/neotopia-foundation/offline
 - Inspired by Lastbook (https://github.com/Immortal-Protocols/lastbook, MIT licence). This is an independent project. It is not an official Lastbook edition.
-- Snapshot date: 2026-11-21. All sizes, versions and links were checked on 2026-11-20 or 2026-11-21.
+- Library snapshot: 2026-11-21. The original size, version and link checks date from 2026-11-20 and 2026-11-21. Section 9.6 has a separate check date.
 - Reference build, core part: Poland plus Bulgaria, 139 GB, 309 files, all checksums verified. The extension modules (sections 19 to 29) add more. Measure the final size from the disk, not from this line.
 - Scope: EU-27, EEA and EFTA, the United Kingdom, the Western Balkans, Ukraine, Moldova, Turkey and the South Caucasus.
 - Not in scope: Russia and Belarus. The project does not produce packs for them.
@@ -18,8 +18,10 @@
 
 1. Give this file to your AI agent, for example Claude Code, Codex or Gemini CLI.
 2. Tell the agent your country, your languages and the size of your disk.
-3. The agent asks you some more questions. Then it writes a download list and downloads everything.
+3. The agent asks you some more questions. It shows you the plan and waits for your approval before it downloads the library.
 4. At the end you get a disk that works without internet. It holds maps, encyclopedias, medical guides, repair manuals, a local AI chat and the apps to open all of it.
+
+You can also ask for instructions to back up your own cloud data. Keep passwords, private links, documents and health details out of the conversation. Close the agent before you make or open your private copy.
 
 You do not need to read the rest of this file. The rest is for your agent.
 
@@ -31,9 +33,9 @@ Follow these rules. They are written for an agent that runs shell commands on th
 2. **Budget before download.** Calculate the total size with sections 3 to 7. Show the total to the user. Get a clear "yes" before you start.
 3. **Use the manifest format.** Write all items to one `manifest.tsv` file (section 11). Then run `fetch.sh` (section 12.1). Do not download items by hand one at a time.
 4. **Resolve "latest" at run time.** The file names in this document were current on 2026-11-21. Kiwix, Geofabrik, F-Droid and GitHub publish new versions often. Read the directory listing or the API before you write a row. Section 10 tells you how.
-5. **Verify.** Check the checksums when the publisher gives them. Always make `SHA256SUMS.txt` for the whole disk (section 12.1).
-6. **Do not touch other data.** Write only into the target folder. Many users keep other files on the same disk.
-7. **No personal data.** Do not download, collect or upload the user's personal documents. Offer the encrypted container in section 9.6 instead.
+5. **Verify.** Check the checksums when the publisher gives them. Always make `SHA256SUMS.txt` for the library folder only (section 12.1).
+6. **Do not touch other data.** Use a dedicated library folder as `ROOT`. Never use the entire drive. Before you start, ask the user to close private volumes and confirm that the folder contains only library material. If in doubt, use a new empty folder. Do not follow links or mounts outside it.
+7. **No personal data.** Offer instructions only (section 9.6). Never access an account, a personal export or a private volume. Never request credentials, file names, private links or health details. This applies even when the user approves the library build.
 8. **Licences.** Private use of everything in this file is allowed. Redistribution is a different question. Read section 13 before you copy the disk for other people.
 9. **Report honestly.** List every item that failed, with its HTTP code. Do not report a 404 or a 403 as success.
 10. **Prefer silence.** Do not play sounds. If the user wants a notification, use a silent method.
@@ -47,13 +49,13 @@ Follow these rules. They are written for an agent that runs shell commands on th
 
 ## 1. Interview questions
 
-Ask these questions in one message. Offer the default in brackets.
+Ask these questions in one message in the user’s language. Offer the default in brackets. First remind the user that a hosted agent sends the conversation to its provider. Ask for general preferences only.
 
 | # | Question | Why it matters | Default |
 |---|---|---|---|
 | 1 | Which country or countries? Which regions inside them? | Maps and local guides | One country |
 | 2 | Which languages do you read? Which languages do others in your household read? | Wikipedia and dictionary packs | Local language plus English |
-| 3 | How large is the disk? Is it empty? Which file system does it use? | Budget, 4 GB file limit | Ask for `df -h` output |
+| 3 | How large is the disk? Is it empty? Which file system does it use? | Budget, 4 GB file limit | Ask for free GB on the target drive only |
 | 4 | Which devices will read the disk? Mac, Windows, Linux, Android phone, iPhone, Raspberry Pi? | Which apps to include | All desktop systems plus Android |
 | 5 | How strong is the weakest computer? How much RAM does it have? | Size of the AI model | 16 GB RAM |
 | 6 | What matters most? Medicine, food and water, repair and energy, maps, children's education, radio communication? | Order of priority when space runs out | Medicine, water, maps first |
@@ -64,7 +66,10 @@ Ask these questions in one message. Offer the default in brackets.
 | 11 | Are there children in the household? Which school years? | School material (section 21) | No |
 | 12 | Do you need to talk with people who speak another language? | Offline translation and speech tools (section 20) | No |
 | 13 | What do people in your household read, hear and play for pleasure? | Books, audiobooks and games (section 28) | Classics in the local language |
-| 14 | Does anyone depend on medicines, medical devices, sign language or a minority language? Are there babies, older people or animals? | Household essentials (section 30). Store the answers only in the encrypted container | — |
+| 14 | Which general guides would help? Options include blank care plans, accessibility, sign or minority languages, babies, older people and animals. Please leave out personal details. | Household essentials (section 30) | General guides only |
+| 15 | Would you like instructions to back up photos, documents, contacts, email or calendars from the cloud? You will sign in and make the copy yourself after closing this session. | Optional private copy (section 9.6) | Skip |
+
+Ask question 15 once on a new build and once on each update. Silence, "no" or "later" means skip. Continue the library plan without another prompt about the backup. If the user says yes, ask only which service and categories to cover, and how many additional GB to leave on this drive. They can choose a separate drive or general instructions without naming a service. Never ask for an account identifier.
 
 After the interview, write a short summary for the user. Include the country codes, languages, tier and target folder.
 
@@ -111,7 +116,9 @@ NeotopiaOffline/
 
 ## 3. Size tiers
 
-Pick a tier from the free space. Keep 10 % of the disk free. All figures are in GB (10^9 bytes). "Local" means the user's country and languages.
+Keep 10 % of the disk free. Before choosing a tier, subtract that margin and the additional space requested for a private copy from the available free space. An existing container already uses space. Count only its planned growth or a new copy. A separate drive needs no reservation here. Show the library estimate and both reserves before approval. If the reserve is unknown, suggest a separate drive or ask the user to set a limit before downloading onto the same drive. If space is short, offer a smaller library or a separate drive and wait for approval. Never delete existing files to make room.
+
+Example: a 200 GB drive with 150 GB free and a request for 30 GB for a new private copy leaves 100 GB for library downloads and temporary files. The 20 GB margin stays free. All figures are in GB (10^9 bytes). "Local" means the user's country and languages.
 
 | Tier | Disk | What you get |
 |---|---|---|
@@ -456,12 +463,57 @@ Mark the sheet "verify before use". Radio rules and broadcast schedules change.
 
 Ventoy (section 4.1) turns a second USB stick into a boot disk for many ISO files. Add one Linux live ISO, for example Debian or Ubuntu (3–6 GB). It can start a computer with a broken system.
 
-### 9.6 Personal documents
+### 9.6 Personal documents and cloud backups
 
-Do not download personal data. Offer this instead:
-1. Make an encrypted container, for example with VeraCrypt.
-2. The user copies scans of ID documents, insurance, medical records, contacts and a password-manager export into it.
-3. The user keeps the password in their head or on paper, not on the disk.
+**Your role as the agent.** Give instructions only. Keep the optional backup separate from the library plan, downloads and tests. When the user opts in, explain the steps for their service and devices in their language. Include the relevant steps in runbook 11 in each household language. Use generic examples. Do not record choices, names, private paths, export links or results in the library, reports or logs. If they skip, keep only the generic instructions to open and close a container in runbook 11.
+
+**Before going offline.** Help the user choose a local reader for each format. Check the publisher’s instructions for their operating system. Include the public manuals and, where permitted, installers in the approved library plan. Try the reader with made-up data only. If the device needs an unavailable app, tell the user and suggest an accessible format or another device. A browser shortcut or a file that still needs a cloud login will not work.
+
+#### Steps for the owner
+
+1. Close the agent and stop sharing the drive. Use a private computer. Prepare a separate encrypted drive or a new encrypted file container outside the library and outside synced folders. Never mount it inside the library. Keep the password and recovery information separately. If encryption is unavailable, wait until you have a protected destination.
+2. Check space for the downloads, all archive parts and their extracted contents. Allow for the previous copy. Create a dated folder inside the encrypted volume. Set the download destination before starting. Avoid leaving unencrypted copies in Downloads, temporary folders or synced accounts.
+3. Sign in yourself on the provider’s official site or app. Choose the items you need. Use the export or download action. Keep the originals in the cloud. If an export takes time, finish the library separately. Wait until all parts arrive before testing the backup.
+4. Save the actual files. For online documents choose a format you can open locally, such as PDF for reading. Extract any archives inside the protected volume. Keep the original export. Never upload an archive to an online converter or paste it into a chat.
+5. Close the files and dismount the volume. Disconnect from the internet. Reopen the volume and check a sample of each selected category using the table below. Open files from the copy itself. Keep your ordinary synced account closed. Use a separate local profile for any import. A reader can also leave local copies outside the container.
+6. If anything is missing, locked or unreadable, keep the previous copy. Check the export scope, date range, missing parts, viewer and available space before trying again. Never overwrite the previous copy during a retry. Close the reader and dismount the volume before you resume sharing or restart the agent.
+
+#### Choose the source
+
+| Service | Steps for the owner |
+|---|---|
+| Google | In Google Takeout, clear the selection. Select only the products you need, such as Photos, Drive, Contacts, Gmail or Calendar. Request a one-time export and download all parts. For a few important messages, open each in Gmail and choose More → Download message. In Google Calendar on a computer, use Settings → Import & export → Export for calendar files. |
+| Apple | Download the selected files from iCloud Drive and originals from Photos. Export contacts as vCards. On a Mac, select a calendar in Calendar and use File → Export → Export. In Mail, select the mailboxes, then Mailbox → Export Mailbox. Keep the calendar private. Do not publish a calendar to get a link. |
+| Microsoft | On the OneDrive website select the files or folders and choose Download. For mail, contacts and calendars use classic Outlook for Windows when available. First sync the date range you need. Use File → Open & Export → Import/Export → Export to a file → Outlook Data File (.pst). Select the account or folder and include subfolders. Check which folders actually exported. |
+| Dropbox | On dropbox.com select the files or folders and choose Download. Extract downloaded folders in the encrypted volume. Export cloud documents separately in a format your reader supports. |
+| Other services | Check the provider’s current official instructions for the chosen category. If there is no verified export route, explain the limit. Never ask the user to make content public, bypass account restrictions or share a login. |
+
+#### Offline checks for the owner
+
+| Category | Test from the private copy |
+|---|---|
+| Photos | Open a full-size photo and zoom in. A thumbnail alone is insufficient. |
+| Documents | Open a document in a local reader and check a page beyond the first. |
+| Contacts | Find a known entry in a vCard or CSV file with a local viewer. Check a phone number. |
+| Email | Open a saved message and a known attachment. For MBOX, use a compatible local reader such as Mail on Mac with File → Import Mailboxes. For PST, use Open Outlook Data File in classic Outlook. For an individual EML, use a compatible desktop mail app. Check both old and recent mail if you exported a mailbox. |
+| Calendar | Open an ICS file in a local calendar app or inspect the calendar in the Outlook data file. Check a known event, its date, time and time zone. Avoid importing into a live account. |
+
+A test of a sample does not prove that the entire archive is complete. Compare the chosen folders, dates and categories with the export summary. Keep your own record privately. The agent can confirm only that it provided instructions.
+
+#### Official help for section 9.6
+
+Checked 2026-12-13. These links are for reading. Do not mirror the pages or put them in the download manifest. Reuse licence unclear. HTTP results refer to the public help pages. They do not test account access.
+
+| Topic | Source | HTTP |
+|---|---|---|
+| Google Takeout | `https://support.google.com/accounts/answer/3024190?hl=en` | 200 |
+| Gmail archive and individual messages | `https://support.google.com/mail/answer/10016932?hl=en` and `https://support.google.com/mail/answer/9261412?hl=en` | 200, 200 |
+| Contacts and calendars | `https://support.google.com/contacts/answer/7199294?hl=en` and `https://support.google.com/calendar/answer/37111?hl=en` | 200, 200 |
+| iCloud and Mail on Mac | `https://support.apple.com/en-us/108306` and `https://support.apple.com/guide/mail/mlhlp1030/mac` | 429, 429 (browser) |
+| OneDrive | `https://support.microsoft.com/en-us/onedrive/download-files-and-folders-from-onedrive-or-sharepoint` | 200 |
+| Outlook export and open | `https://support.microsoft.com/en-us/outlook/export-emails-contacts-and-calendar-items-to-outlook-using-a-pst-file` and `https://support.microsoft.com/en-us/outlook/open-and-find-items-in-an-outlook-data-file-pst` | 200, 200 |
+| Dropbox | `https://help.dropbox.com/sync/download-entire-folders` | 200 |
+| VeraCrypt file container | `https://veracrypt.io/en/Beginner%27s%20Tutorial.html` | 200 |
 
 ---
 
@@ -735,7 +787,7 @@ The user may download everything in this file for private, non-commercial use.
 
 ### 13.2 Copying the disk for other people
 
-Each item keeps its own licence. Before you copy the disk for others, check these rules:
+Create a fresh folder for sharing. Copy only approved library items into it. Never clone the drive or share the private container, even when locked. Each item keeps its own licence. Check the rules below.
 
 | Licence type | Examples | Rule |
 |---|---|---|
@@ -992,7 +1044,7 @@ These problems happened during the Poland and Bulgaria build in November 2026. P
 ## 18. Maintenance and contributions
 
 - Rebuild the disk every 6 to 12 months. Maps, Wikipedia and apps change. Old national guides get new editions.
-- To update, re-run the agent with this file. `fetch.sh` skips files that are already present. Delete old versions by hand after the new ones are verified.
+- To update, close private volumes and re-run the agent with this file. Ask question 15 again. If requested, remind the owner to make a new dated copy after the session and test it separately. Never inspect, replace or delete a private copy. `fetch.sh` skips files that are already present. Delete old versions by hand after the new ones are verified.
 - Report new guides, dead links and licence answers from publishers to the Neotopia Offline repository (https://github.com/neotopia-foundation/offline). Include the URL, the date you checked and the HTTP result.
 - Do not add sources that you have not opened yourself.
 
@@ -1412,7 +1464,7 @@ Do each task on the weakest device that the household will use.
 
 Also open the print pack (section 26) and `EMERGENCY.html` (section 32) on the weakest device.
 
-Write the result of each task into `_log/drill.txt`. Report every failed task to the user. Every task for a function that the household chose in the interview is required. Do not call the disk ready while a required task fails.
+Record only the task number and outcome of each library test in `_log/drill.txt`. The owner tests a private backup separately after closing the agent (section 9.6). Never record that test or count it towards library readiness. Report every failed task to the user. Every test of a library function the household chose is required. Do not call the disk ready while a required task fails.
 
 ---
 
@@ -2028,8 +2080,8 @@ Rule: boiling does not make water with fuel or chemicals safe. Print this next t
 | Resuscitation and choking, for bystanders | European Resuscitation Council, "Guidelines for Everyone" | `https://www.erc.edu/download-centre/` | page. Free for educational use, per the review |
 
 Rules for the agent:
-1. Ask the user which medicines and medical devices the household depends on. Do not store the answers outside the encrypted container (section 9.6).
-2. For each medicine, save the patient leaflet for the exact product, strength and language.
+1. Provide blank planning forms and public guidance. Never ask the user to list medicines, diagnoses or devices in chat.
+2. Explain how the owner can privately save the patient leaflet for each exact product, strength and language outside the library (section 9.6).
 3. Prepare a blank paper form: medicine, dose, pharmacy, refill contact, storage. The user fills it in by hand.
 4. For each device, the user records battery runtime, supplier and backup plan with the care team.
 
@@ -2060,7 +2112,7 @@ Print a one-page heating sheet: carbon monoxide danger, no grills or generators 
 | Finnish guidance with sign-language versions | Suomi.fi | `https://www.suomi.fi/guides/preparedness/checklist?a=cb51&a=f4e6` | page |
 | Local public-warning radio, transmitter by transmitter | Krisinformation, Sweden (P4) | `https://www.krisinformation.se/en/get-prepared/stay-informed-in-a-crisis/all-frequencies-for-swedish-radio-p4/` | page |
 
-Add a question to the interview: which sign language or minority language does anyone in the household use?
+Use the language preferences in questions 2 and 14. Do not ask for personal details.
 
 ### 30.6 Official meeting points
 
@@ -2113,8 +2165,8 @@ Raw files can pass a checksum test and still be useless without a viewer. Always
 | Ventoy installation (it erases the target stick) | Ventoy | `https://www.ventoy.net/en/doc_start.html` |
 
 Rules for the agent:
-1. Test that the encrypted container opens under the user's normal account, without internet.
-2. Build every copy for other people from an explicit list. Exclude medical records, credentials, personal maps and logs.
+1. Test the reader only with a dummy volume. The owner alone tests the private volume after the session (section 9.6).
+2. Build every copy for other people from an explicit list. Exclude private backups, medical records, credentials, personal maps and logs. Serve only approved library content over Wi-Fi.
 3. Test a large file on the real phone with the real adapter. Some phones need a powered hub.
 4. Before Ventoy installs, name the target stick and confirm with the user. Ventoy erases it.
 5. Import Kolibri channels once on a clean device without internet, to prove that the export is complete.
@@ -2139,7 +2191,7 @@ For every tool on the disk, the agent packs six things:
 5. **A runbook** in each household language: what you need, which file to open, what you should see, what to do if it fails.
 6. **A test result.** Which device, which system version, passed or failed, date.
 
-Unpack all archives at build time. People in a crisis should not need to unzip, untar or install a decompression tool. Keep the original archives too, for repair.
+Unpack only library archives at build time. Never open a personal export. People in a crisis should not need to unzip, untar or install a decompression tool. Keep the original archives too, for repair.
 
 ### 31.2 START-HERE folder
 
@@ -2161,7 +2213,7 @@ NeotopiaOffline/
       08-rescue-boot.txt            Write a boot stick. Boot Linux. Open the library
       09-school-day.txt             Import lessons. Start a class. Resume tomorrow
       10-video-and-audio.txt        Play a lesson. Turn on captions. Go to the next chapter
-      11-private-documents.txt      Open the encrypted container. Close it safely
+      11-private-documents.txt      Owner only. Open, check and close a private copy (9.6)
       12-restore-the-library.txt    Restore from the second copy. Verify every file
       13-phone-and-power-bank.txt   Copy the essentials to a phone. Work on battery
       14-welcome.txt                For a new person: medical help, hospital, translation, lessons
@@ -2342,9 +2394,9 @@ On the laptop, allow the server through the firewall for private networks. Phone
 
 ### 31.8 Restore and handover test
 
-**Restore.** After the build is complete, write `EXPECTED-FILES.tsv` with the path, size and SHA-256 of every file, including runbooks, launchers and generated maps. To restore: copy the second disk to a blank disk, then check every line of the list. Report missing and changed files by name. Then open one ZIM from the restored copy. On Windows, PowerShell `Get-FileHash` computes the same SHA-256 values.
+**Restore.** After the build is complete, write `EXPECTED-FILES.tsv` with the path, size and SHA-256 of every library file except the list itself. Include runbooks, launchers and generated maps. Restore only the library folder from the second copy to a blank disk, then check every line of the list. Report missing and changed files by name. Then open one ZIM from the restored copy. On Windows, PowerShell `Get-FileHash` computes the same SHA-256 values.
 
-**Handover test.** Give the second copy to a person who did not build it. Switch the router off. Use a fresh user account on each test device. The person works only from `START-HERE`. Write down the first step where they need help. Fix that step on the disk. Repeat.
+**Handover test.** Prepare a library-only copy according to sections 13.2 and 30.10. Give this copy to a person who did not build it. Switch the router off. Use a fresh user account on each test device. The person works only from `START-HERE`. Write down the first step where they need help. Fix that step on the disk. Repeat.
 
 ---
 

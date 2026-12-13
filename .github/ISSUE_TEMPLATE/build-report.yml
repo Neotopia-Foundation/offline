@@ -3,6 +3,9 @@ description: Tell us how your offline drive build went.
 title: "[build] <country> <disk size> <agent>"
 labels: [build-report]
 body:
+  - type: markdown
+    attributes:
+      value: "Report only the library build. Leave out private files, personal details, export links and any information about your cloud backup."
   - type: input
     id: country
     attributes: {label: Country and regions, placeholder: "PL, BG"}
@@ -20,14 +23,14 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: Version of neotopia-offline.md, placeholder: "v0.1.0"}
+    attributes: {label: Version of neotopia-offline.md, placeholder: "v0.2.0"}
     validations: {required: true}
   - type: input
     id: result
-    attributes: {label: "Planned GB / real GB / failed items", placeholder: "110 / 114 / 5"}
+    attributes: {label: "Library planned GB / real GB / failed items", placeholder: "110 / 114 / 5"}
   - type: textarea
     id: drill
     attributes: {label: Offline drill (section 27.4), description: Which tasks passed and which failed?}
   - type: textarea
     id: problems
-    attributes: {label: Problems and fixes, description: Paste the lines from _log/failed.tsv. Remove personal data.}
+    attributes: {label: Problems and fixes, description: Summarize failures with public source names and HTTP results. Omit local paths and private links.}
